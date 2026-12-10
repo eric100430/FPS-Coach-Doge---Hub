@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FPS Coach Doge Hub | AI 戰術教練與教學平台</title>
+  <style>
+    :root {
+      --bg-dark: #0f172a;
+      --bg-card: #1e293b;
+      --bg-card-hover: #26354d;
+      --neon-green: #22c55e;
+      --neon-green-glow: rgba(34, 197, 94, 0.25);
+      --cyan: #38bdf8;
+      --rose: #f43f5e;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: rgba(148, 163, 184, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", Roboto, sans-serif;
+      background-color: var(--bg-dark);
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(34, 197, 94, 0.08), transparent 35%),
+        radial-gradient(circle at 85% 25%, rgba(56, 189, 248, 0.08), transparent 35%),
+        linear-gradient(rgba(148, 163, 184, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+      color: var(--text-main);
+      line-height: 1.6;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* 頂部導覽列 */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(12px);
+      background: rgba(15, 23, 42, 0.85);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 64px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: 0.5px;
+    }
+
+    .brand-badge {
+      background: var(--neon-green);
+      color: #052e16;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 800;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 20px;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+    }
+
+    .nav-links a:hover {
+      color: var(--neon-green);
+    }
+
+    /* Hero 區塊 */
+    .hero {
+      padding: 56px 0 40px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 32px;
+      align-items: center;
+    }
+
+    .hero-tag {
+      display: inline-block;
+      padding: 4px 12px;
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      background: rgba(34, 197, 94, 0.1);
+      color: var(--neon-green);
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 4vw, 2.85rem);
+      line-height: 1.2;
+      margin-bottom: 16px;
+      font-weight: 800;
+    }
+
+    .hero h1 span {
+      color: var(--neon-green);
+    }
+
+    .hero p {
+      color: var(--text-muted);
+      font-size: 1.02rem;
+      margin-bottom: 24px;
+    }
+
+    .cta-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+      cursor: pointer;
+      border: none;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn-primary {
+      background: var(--neon-green);
+      color: #052e16;
+      box-shadow: 0 0 20px var(--neon-green-glow);
+    }
+
+    .btn-secondary {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .hero-visual {
+      background: var(--bg-card);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 0 32px rgba(34, 197, 94, 0.12);
+      position: relative;
+      min-height: 240px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hero-visual img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .visual-fallback {
+      padding: 32px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .visual-fallback strong {
+      display: block;
+      color: var(--neon-green);
+      font-size: 1.15rem;
+      margin-bottom: 6px;
+    }
+
+    /* 區塊標題 */
+    .section {
+      padding: 40px 0;
+    }
+
+    .section-title {
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-title::before {
+      content: "";
+      display: inline-block;
+      width: 5px;
+      height: 22px;
+      background: var(--neon-green);
+      border-radius: 4px;
+    }
+
+    .section-desc {
+      color: var(--text-muted);
+      margin-bottom: 24px;
+      font-size: 0.95rem;
+    }
+
+    /* 功能卡片格線 */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .card:hover {
+      border-color: var(--neon-green);
+      transform: translateY(-3px);
+    }
+
+    .card-badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--cyan);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .card h3 {
+      font-size: 1.2rem;
+      margin-bottom: 10px;
+    }
+
+    .card p {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      margin-bottom: 18px;
+    }
+
+    .card-link {
+      color: var(--neon-green);
+      font-weight: 700;
+      font-size: 0.92rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* 互動式 eDPI 換算器 */
+    .calculator-box {
+      background: var(--bg-card);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 16px;
+      padding: 28px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 11px 14px;
+      background: var(--bg-dark);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text-main);
+      font-size: 1rem;
+      font-family: monospace;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--neon-green);
+      box-shadow: 0 0 0 3px var(--neon-green-glow);
+    }
+
+    .result-panel {
+      background: var(--bg-dark);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .metric-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 1px dashed var(--border);
+      padding-bottom: 10px;
+    }
+
+    .metric-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .metric-label {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .metric-value {
+      font-family: monospace;
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--neon-green);
+    }
+
+    .metric-value.cyan {
+      color: var(--cyan);
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .status-good {
+      background: rgba(34, 197, 94, 0.15);
+      color: var(--neon-green);
+    }
+
+    .status-warn {
+      background: rgba(244, 63, 94, 0.15);
+      color: var(--rose);
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0;
+      margin-top: 40px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+
+    @media (max-width: 768px) {
+      .hero, .calculator-box {
+        grid-template-columns: 1fr;
+      }
+      .nav-links {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container nav-inner">
+      <div class="brand">
+        <span>FPS COACH DOGE</span>
+        <span class="brand-badge">AI HUB</span>
+      </div>
+      <nav class="nav-links">
+        <a href="#modules">核心模組</a>
+        <a href="#calculator">靈敏度換算器</a>
+        <a href="slides.html">互動簡報</a>
+        <a href="https://github.com/eric100430/FPS-Coach-Doge---Hub" target="_blank">GitHub 原始碼</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero 區塊 -->
+    <section class="hero">
+      <div>
+        <span class="hero-tag">生成式 AI 期末專案 • 戰術射擊輔助系統</span>
+        <h1>你的專屬電競 AI 教練<br /><span>Coach Doge Hub</span></h1>
+        <p>
+          整合 <strong>LLM Wiki 結構化知識庫</strong>、<strong>RAG 向量檢索問答</strong>、<strong>自動化教學簡報</strong> 與 <strong>Gemini Gem 統一視覺風格</strong>，解決《Valorant》與《CS2》新手在經濟計算、殘局處置與靈敏度轉換上的痛點。
+        </p>
+        <div class="cta-group">
+          <a href="slides.html" class="btn btn-primary">▶ 開啟互動教學簡報</a>
+          <a href="#calculator" class="btn btn-secondary">🎯 測試靈敏度換算工具</a>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <!-- 若有上傳橫幅圖片至 images/banner.png 會自動顯示，否則顯示預設戰術面板 -->
+        <img
+          src="images/banner.png"
+          alt="Coach Doge 戰術指揮室"
+          onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+        />
+        <div class="visual-fallback" style="display: none;">
+          <strong>COACH DOGE TACTICAL HUD</strong>
+          請將第 12 週產出的橫幅圖片上傳至 <code>images/banner.png</code> 即可在此顯示專屬電競主視覺。
+        </div>
+      </div>
+    </section>
+
+    <!-- 核心模組區塊 -->
+    <section id="modules" class="section">
+      <h2 class="section-title">專案四大核心模組</h2>
+      <p class="section-desc">從知識檢索、互動簡報到視覺一致性 Agent，打造完整的 AI 輔助學習閉環。</p>
+
+      <div class="grid-3">
+        <div class="card">
+          <div>
+            <div class="card-badge">Module 01 • Knowledge Base</div>
+            <h3>LLM Wiki 戰術知識庫</h3>
+            <p>收錄 5 篇雙向引用之 Markdown 節點，涵蓋特務經濟、Ascent 1v2 殘局 SOP、CS2 Sub-tick 急停與 eDPI 公式，杜絕 AI 數值幻覺。</p>
+          </div>
+          <a href="[suspicious link removed]" target="_blank" class="card-link">瀏覽 fps-wiki 資料夾 →</a>
+        </div>
+
+        <div class="card">
+          <div>
+            <div class="card-badge">Module 02 • Workflow & Slides</div>
+            <h3>自動化 HTML 教學簡報</h3>
+            <p>透過 Loop / Graph 流程設計與三道品質檢查點，自動將知識庫轉化為可左右切換、圖文並茂的 5 頁式互動簡報。</p>
+          </div>
+          <a href="slides.html" class="card-link">進入 slides.html 簡報 →</a>
+        </div>
+
+        <div class="card">
+          <div>
+            <div class="card-badge">Module 03 • RAG Coach</div>
+            <h3>Colab RAG 戰術問答教練</h3>
+            <p>將知識庫切塊並建立向量資料庫，讓玩家用自然語言提問（如：買槍決策、道具機制），即時獲得精準檢索回答。</p>
+          </div>
+          <!-- 請將下方的 # 換成你的 Google Colab 共用連結 -->
+          <a href="https://colab.research.google.com/drive/1DTY6qnAbHEsuXo3zqgT1oA0XGsbAULub?usp=sharing" target="_blank" class="card-link">開啟 Colab 實作筆記本 →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 互動式靈敏度換算器 -->
+    <section id="calculator" class="section">
+      <h2 class="section-title">跨遊戲 eDPI 與靈敏度精準換算器</h2>
+      <p class="section-desc">依據知識庫規範（<code>CS2 Sens = Valorant Sens × 3.181</code>），協助玩家無痛切換射擊遊戲並檢視是否符合職業選手黃金區間（200～400 eDPI）。</p>
+
+      <div class="calculator-box">
+        <div>
+          <div class="form-group">
+            <label for="gameSelect">選擇目前使用的遊戲（來源遊戲）</label>
+            <select id="gameSelect" class="form-control">
+              <option value="val">Valorant（特戰英豪）</option>
+              <option value="cs2">CS2（Counter-Strike 2）</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="dpiInput">滑鼠硬體 DPI（常見：400 / 800 / 1600）</label>
+            <input type="number" id="dpiInput" class="form-control" value="800" min="100" step="50" />
+          </div>
+          <div class="form-group">
+            <label for="sensInput">遊戲內靈敏度（Sensitivity）</label>
+            <input type="number" id="sensInput" class="form-control" value="0.35" min="0.01" step="0.01" />
+          </div>
+        </div>
+
+        <div class="result-panel">
+          <div class="metric-row">
+            <span class="metric-label" id="targetGameLabel">換算為 CS2 靈敏度</span>
+            <span class="metric-value cyan" id="convertedSens">1.113</span>
+          </div>
+          <div class="metric-row">
+            <span class="metric-label">你的 Valorant 等效 eDPI</span>
+            <span class="metric-value" id="edpiValue">280</span>
+          </div>
+          <div>
+            <span class="status-pill status-good" id="edpiStatus">✓ 位於職業選手黃金區間 (200~400)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      FPS Coach Doge Hub • 生成式 AI 期末專案作品 • Built with Gemini &amp; GitHub Pages
+    </div>
+  </footer>
+
+  <script>
+    const gameSelect = document.getElementById("gameSelect");
+    const dpiInput = document.getElementById("dpiInput");
+    const sensInput = document.getElementById("sensInput");
+    const targetGameLabel = document.getElementById("targetGameLabel");
+    const convertedSens = document.getElementById("convertedSens");
+    const edpiValue = document.getElementById("edpiValue");
+    const edpiStatus = document.getElementById("edpiStatus");
+
+    const RATIO = 3.181;
+
+    function updateCalculator() {
+      const game = gameSelect.value;
+      const dpi = parseFloat(dpiInput.value) || 0;
+      const sens = parseFloat(sensInput.value) || 0;
+
+      let valSens = 0;
+      let targetSens = 0;
+
+      if (game === "val") {
+        valSens = sens;
+        targetSens = sens * RATIO;
+        targetGameLabel.textContent = "換算為 CS2 靈敏度";
+      } else {
+        valSens = sens / RATIO;
+        targetSens = valSens;
+        targetGameLabel.textContent = "換算為 Valorant 靈敏度";
+      }
+
+      const edpi = Math.round(dpi * valSens);
+      convertedSens.textContent = targetSens.toFixed(3);
+      edpiValue.textContent = edpi;
+
+      if (edpi >= 200 && edpi <= 400) {
+        edpiStatus.textContent = "✓ 位於職業選手黃金區間 (200~400)";
+        edpiStatus.className = "status-pill status-good";
+      } else if (edpi < 200) {
+        edpiStatus.textContent = "⚠ 偏低靈敏度（建議搭配大面積滑鼠墊）";
+        edpiStatus.className = "status-pill status-warn";
+      } else {
+        edpiStatus.textContent = "⚠ 偏高靈敏度（遠距離微調可能較不穩）";
+        edpiStatus.className = "status-pill status-warn";
+      }
+    }
+
+    gameSelect.addEventListener("change", updateCalculator);
+    dpiInput.addEventListener("input", updateCalculator);
+    sensInput.addEventListener("input", updateCalculator);
+    updateCalculator();
+  </script>
+</body>
+</html>
+
